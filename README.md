@@ -6,3 +6,194 @@ output: pdf_document
 ---
 
 # Introduction
+
+The goal of this study is to build the prediction model to identify whether a client reached out during the direct marketing campaign, will subscribe to the term deposit offered by the bank or not. The dataset is related with 17 direct marketing campaigns (phone calls) conducted between May 2008 and November 2010 of a Portuguese banking institution [[1]](#ref-1).
+
+# Data Description
+
+The dataset has 20 independent variables and 1 target variable. Out of 20 independent variables, there are 4 economic indicators which are applicable to a particular client.
+
+| #   | Column               | Non-Null Count | Dtype   | Description                                                           |
+| --- | -------------------- | -------------- | ------- | --------------------------------------------------------------------- |
+| 0   | age                  | 41188 non-null | int64   | age                                                                   |
+| 1   | job                  | 40858 non-null | str     | job type                                                              |
+| 2   | marital              | 41188 non-null | str     | marital status                                                        |
+| 3   | education            | 39457 non-null | str     | highest education/qualification                                       |
+| 4   | default              | 32591 non-null | str     | has credit in default?                                                |
+| 5   | housing              | 40198 non-null | str     | has housing loan?                                                     |
+| 6   | loan                 | 40198 non-null | str     | has personal loan?                                                    |
+| 7   | contact_type         | 41188 non-null | str     | contact communication type                                            |
+| 8   | month                | 41188 non-null | str     | last contact month of year                                            |
+| 9   | day_of_week          | 41188 non-null | str     | last contact day of the week                                          |
+| 10  | duration             | 41188 non-null | int64   | last contact duration, in seconds                                     |
+| 11  | c_reachouts          | 41188 non-null | int64   | number of contacts performed during this campaign and for this client |
+| 12  | pdays                | 41188 non-null | int64   | number of days that passed by after the client was last contacted     |
+| 13  | p_reachouts          | 41188 non-null | int64   | number of contacts performed before this campaign and for this client |
+| 14  | p_outcome            | 41188 non-null | str     | outcome of the previous marketing campaign                            |
+| 15  | emp_var_rate         | 41188 non-null | float64 | employment variation rate - quarterly indicator                       |
+| 16  | cp_index             | 41188 non-null | float64 | employment variation rate - quarterly economic indicator              |
+| 17  | cc_index             | 41188 non-null | float64 | consumer price index - monthly economic indicator                     |
+| 18  | interest_rate        | 41188 non-null | float64 | consumer confidence index - monthly economic indicator                |
+| 19  | employment_indicator | 41188 non-null | float64 | euribor 3 month rate - daily economic indicator                       |
+| 20  | y                    | 41188 non-null | int64   | number of employees - quarterly economic indicator                    |
+
+## Missing Values
+
+From the above feature table, we can identify that following columns have missing values
+
+1. job
+2. education
+3. default
+4. housing
+5. loan
+
+The following nullity matrix of the above five variables show that there is a very weak relationship between missingness of the variables except for loan and hoising. The relationship between loan and housing missingness is 1, means if a client has not take home loan, then the client has not take personal loan or viceversa.
+
+![nullity matrix](plots/nullity_matrix_1.jpg)
+
+# Exploratory Data Analysis
+
+In this section, we will dive deep to understand how the target variable is impacted by different independent variables. In addition, we will also build the understanding around the statistical properties of the continuous independent variables. The statisctical properties of continuous variables is below
+
+|                      | count |      mean |      std |     min |     25% |     50% |     75% |     max |
+| :------------------- | ----: | --------: | -------: | ------: | ------: | ------: | ------: | ------: |
+| age                  | 41188 |   40.0241 |  10.4212 |      17 |      32 |      38 |      47 |      98 |
+| duration             | 41188 |   258.285 |  259.279 |       0 |     102 |     180 |     319 |    4918 |
+| campaign             | 41188 |   2.56759 |  2.77001 |       1 |       1 |       2 |       3 |      56 |
+| pdays                | 41188 |   962.475 |  186.911 |       0 |     999 |     999 |     999 |     999 |
+| p_reachouts          | 41188 |  0.172963 | 0.494901 |       0 |       0 |       0 |       0 |       7 |
+| emp_var_rate         | 41188 | 0.0818855 |  1.57096 |    -3.4 |    -1.8 |     1.1 |     1.4 |     1.4 |
+| cp_index             | 41188 |   93.5757 |  0.57884 |  92.201 |  93.075 |  93.749 |  93.994 |  94.767 |
+| cc_index             | 41188 |  -40.5026 |   4.6282 |   -50.8 |   -42.7 |   -41.8 |   -36.4 |   -26.9 |
+| interest_rate        | 41188 |   3.62129 |  1.73445 |   0.634 |   1.344 |   4.857 |   4.961 |   5.045 |
+| employment_indicator | 41188 |   5167.04 |  72.2515 |  4963.6 |  5099.1 |    5191 |  5228.1 |  5228.1 |
+| y                    | 41188 |  0.112654 | 0.316173 |       0 |       0 |       0 |       0 |       1 |
+| log_age              | 41188 |   3.65697 |  0.25389 | 2.83321 | 3.46574 | 3.63759 | 3.85015 | 4.58497 |
+
+## Demographic Analysis
+
+### Age Vs Deposit Accepted(Y)
+
+Clients withing the the age range of 20 to 60 constutite the major chunk. The following graphs shows that
+
+1. The median age and the spread of the clients who subscribed vs who didnot subscriber is similar.
+2. Most number of clients who were reached out were in the age bracket of 20 to 60
+
+![exploratory analysis of age](plots/ea_age.jpg)
+
+### Categorical Demographic Features
+
+Undert this analysis, we shall be covering bar plot percentage client subscribed for the below categorical features
+
+1. Job Type
+2. Marital Status
+3. Education
+4. Contact Type
+
+The observations of the analysis are as follow
+
+1. Students and Retired clients subscriber most to the deposit servces
+2. Client who are single subscriber to deposit services than others. There is no visible differance between clients who are married and who are divorsed
+3. Illetrate clients subscribe the highest for deposit services followed by clients with university degrees
+4. Clients who use cellular phones tend to subscribe to deposit more then the ones who use telephone
+
+![exploratory analysis of categorical demographic features](plots/ea_categorical_demographic_features.jpg)
+
+### Fiscal Features
+
+We have analysed the percentage client's subscribed for the below features
+
+1. default
+2. housing
+3. loan
+
+The observations of the analysis are as follow
+
+1. The clients with no credit default history subscriber for deposits
+2. Marginal differance is observed across for clients with housing & personal loan and without housing & personal loan
+
+![exploratory analysis of fiscal features](plots/ea_categorical_fiscal_features.jpg)
+
+## Campaign Features
+
+Undert this analysis, we shall be covering bar plot percentage client subscribed for the below categorical features
+
+1. Month (of last contact)
+2. Day of week (of last contact)
+3. Previous campaign outcome
+4. Past days from last contact
+
+In addition, we will be observing duration of the contact with the client as well.
+
+The observations of the analysis are as follow
+
+1. Clients who subscribed had longer duration interaction
+2. Clients who were contacts in the last month of the quarter have the highest subscribtion percentage
+3. Clients who showed success in previous marketing campaign have the highest subscribtion percentage
+4. Clients who were contacted multiple times in the 30 days have subscriber. Note: 999 means not contacted at all.
+5. Clients contacted on Monday have low subscription success percentage vs others days
+
+![exploratory analysis of campaign features](plots/ea_campaign_features.jpg)
+
+### Reachouts
+
+The following analysis show the percentage client subscirbed for number of reachouts before and after the campaign
+
+The observations of the analysis are as follow
+
+1. As the number of reachouts increase during the campaign, the percentage client subscirbed decreases
+2. As the reachout pre campaign increases, the the percentage client subscirbed increases and then platues.
+
+![exploratory analysis of reachout features](plots/ea_reachouts_features.jpg)
+
+## Socioeconomic Features
+
+We have analysed the box plot of for the below features
+
+1. emp_var_rate
+2. cp_index
+3. cc_index
+4. interest_rate
+5. employment_indicator
+
+The observations of the analysis are as follow
+
+1. interest_rate and employment_indicator have the discriminator power to differentiate between clients subscribed and not subscribed
+
+![exploratory analysis of socioeconomic features](plots/ea_socioeconomic_features.jpg)
+
+## Concilusion
+
+Based on the observations of the exploratory data analysis, we will be moving ahead to feature engineering for the following independent features as they have the power to discriminate between clients subscribed and not subscribed
+
+1. contact_type
+2. default
+3. duration
+4. month
+5. day_of_Week
+6. p_outcome
+7. pdays
+8. interest_rate
+9. employment_indicator
+10. c_reachouts
+11. p_reachouts
+
+# Feature Engineering
+
+Based on the selected features, we have derived the following features which seamingly give relatively better discriminatory power
+
+1. duration_per_reachout = duration/(c_reachouts + p_reachouts)
+2. c_reachout_percent = c_reachouts/(c_reachouts + p_reachouts)
+3. repeat_reachout = c_reachouts > 1
+4. last_month_qtr = month in ['mar', 'jun', 'sep', 'dec']
+
+The following graphs show the potential of the derived features. This make out total feature count to 15
+![exploratory analysis of derived features](plots/ea_derived_features.jpg)
+
+## Multicollinearity
+
+We need to study the Multicollinearity among the 15 feature set to reduce the feature space
+
+# Citations
+
+<a id="ref-1"></a>[1]: Moro, S., P. Rita, and P. Cortez. 2014. Bank Marketing. UCI Machine Learning Repository. <https://doi.org/10.24432/C5K306>.
