@@ -192,7 +192,47 @@ The following graphs show the potential of the derived features. This make out t
 
 ## Multicollinearity
 
-We need to study the Multicollinearity among the 15 feature set to reduce the feature space
+We need to study the Multicollinearity among the 15 feature set. To do so, the 15 features were transformed into 28 features using
+
+1. one hot encoding for nominal variables
+2. scaling numerical variables
+
+| Feature 1                         | Feature 2                         | Correlation ($r$) |
+| :-------------------------------- | :-------------------------------- | :---------------: |
+| `encoded__repeat_reachout_True`   | `encoded__p_outcome_success`      |     **0.95**      |
+| `scaled__employment_indicator`    | `scaled__interest_rate`           |     **0.95**      |
+| `encoded__month_jun`              | `encoded__last_month_qtr_True`    |     **0.88**      |
+| `scaled__duration_per_reachout`   | `scaled__duration`                |     **0.81**      |
+| `scaled__p_reachouts`             | `encoded__repeat_reachout_True`   |     **0.59**      |
+| `scaled__c_reachout_percent`      | `scaled__p_reachouts`             |     **0.54**      |
+| `scaled__p_reachouts`             | `encoded__p_outcome_success`      |     **0.52**      |
+| `scaled__c_reachout_percent`      | `scaled__employment_indicator`    |     **0.49**      |
+| `scaled__c_reachout_percent`      | `scaled__interest_rate`           |     **0.47**      |
+| `scaled__interest_rate`           | `encoded__contact_type_telephone` |     **0.40**      |
+| `encoded__contact_type_telephone` | `encoded__month_jun`              |     **0.38**      |
+| `scaled__employment_indicator`    | `scaled__pdays`                   |     **0.37**      |
+| `scaled__pdays`                   | `encoded__repeat_reachout_True`   |     **-1.00**     |
+| `scaled__pdays`                   | `encoded__p_outcome_success`      |     **-0.95**     |
+| `scaled__c_reachout_percent`      | `scaled__pdays`                   |     **-0.91**     |
+| `scaled__p_reachouts`             | `scaled__pdays`                   |     **-0.59**     |
+| `scaled__c_reachout_percent`      | `encoded__repeat_reachout_True`   |     **-0.54**     |
+| `scaled__employment_indicator`    | `scaled__p_reachouts`             |     **-0.50**     |
+| `scaled__c_reachout_percent`      | `encoded__p_outcome_success`      |     **-0.49**     |
+| `scaled__interest_rate`           | `scaled__p_reachouts`             |     **-0.45**     |
+| `scaled__employment_indicator`    | `encoded__repeat_reachout_True`   |     **-0.37**     |
+
+Based on the analysis, we will be removing the following features of the original 15 to reduce multicollinearity
+
+1. Month
+2. p_reachouts
+3. p_days
+4. p_outcome
+5. employment_indicator
+6. duration_per_reachout
+
+The multicollinearity graphs post removal between 13 features is as follow
+
+![correlation matrix](plots/collinearity_heatmap.jpg)
 
 # Citations
 
