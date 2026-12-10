@@ -141,7 +141,7 @@ The following analysis show the percentage client subscirbed for number of reach
 
 The observations of the analysis are as follow
 
-1. As the number of reachouts increase during the campaign, the percentage client subscirbed decreases
+1. As the number of reachouts increase during the campaign, the percentage client subscirbed decreases. This can also mean that very few clients were reached out more than once.
 2. As the reachout pre campaign increases, the the percentage client subscirbed increases and then platues.
 
 ![exploratory analysis of reachout features](plots/ea_reachouts_features.jpg)
@@ -170,13 +170,12 @@ Based on the observations of the exploratory data analysis, we will be moving ah
 2. default
 3. duration
 4. month
-5. day_of_Week
-6. p_outcome
-7. pdays
-8. interest_rate
-9. employment_indicator
-10. c_reachouts
-11. p_reachouts
+5. p_outcome
+6. pdays
+7. interest_rate
+8. employment_indicator
+9. c_reachouts
+10. p_reachouts
 
 # Feature Engineering
 
@@ -184,15 +183,16 @@ Based on the selected features, we have derived the following features which sea
 
 1. duration_per_reachout = duration/(c_reachouts + p_reachouts)
 2. c_reachout_percent = c_reachouts/(c_reachouts + p_reachouts)
-3. repeat_reachout = c_reachouts > 1
+3. repeat_reachout = pdays != 999
 4. last_month_qtr = month in ['mar', 'jun', 'sep', 'dec']
+5. is_illiterate = education != 'illiterate'
 
 The following graphs show the potential of the derived features. This make out total feature count to 15
 ![exploratory analysis of derived features](plots/ea_derived_features.jpg)
 
 ## Multicollinearity
 
-We need to study the Multicollinearity among the 15 feature set. To do so, the 15 features were transformed into 28 features using
+We need to study the Multicollinearity among the 15 feature set. To do so, the 15 features were transformed into 31 features using
 
 1. one hot encoding for nominal variables
 2. scaling numerical variables
@@ -225,14 +225,131 @@ Based on the analysis, we will be removing the following features of the origina
 
 1. Month
 2. p_reachouts
-3. p_days
+3. pdays
 4. p_outcome
 5. employment_indicator
 6. duration_per_reachout
 
-The multicollinearity graphs post removal between 13 features is as follow
+Removal and transformation of features results in 10 features. The multicollinearity graphs between 10 features is as follow
 
 ![correlation matrix](plots/collinearity_heatmap.jpg)
+
+# Model Development
+
+We will be using following four techniques to build the classification model based on the 10 features. For hyperparameter tuning, we will be using grid search cv=5.
+
+1. Logistic Regression
+2. Decision Tree
+3. KNearest Neighbours
+4. SVM
+
+## Logistic Regression
+
+The parameters tried were:
+
+```
+{
+    'fit_intercept' :[True, False],
+    'class_weight':[None, 'balanced'],
+    'solver': ['lbfgs', 'liblinear', 'newton-cg', 'newton-cholesky', 'sag', 'saga']
+}
+```
+
+Based on the above optimization, the best model parameters are as follow
+
+1. class_weight: None
+2. fit_intercept : True
+3. solver: lbfgs
+
+The best model accuracy scores and confusion matrix are as follow
+
+- Train Accuracy: 0.9131373077960615
+- Test Accuracy: 0.9077669902912622
+
+![confusion matrix of logistic regression](plots/lr_confusion_matrix.jpg)
+
+## Decision Tree
+
+The parameters tried were:
+
+```
+{
+    'criterion':['entropy', 'gini'],
+    'splitter':['best', 'random'],
+    'max_depth':np.linspace(1,5,5, dtype=int),
+    'min_samples_split':np.linspace(2,10,9, dtype=int),
+    'class_weight':[None, 'balanced'],
+}
+```
+
+Based on the above optimization, the best model parameters are as follow
+
+1. class_weight: None
+2. criterion: entropy
+3. max_depth: 4
+4. min_samples_split: 2
+5. splitter: best
+
+The best model accuracy scores and confusion matrix are as follow
+
+- Train Accuracy: 0.9177232263285676
+- Test Accuracy: 0.9053398058252428
+
+![confusion matrix of logistic regression](plots/dt_confusion_matrix.jpg)
+
+## K Nearest Neighbour
+
+The parameters tried were:
+
+```
+{
+    'n_neighbors': np.linspace(1,50,5,dtype=int),
+    'weights':['uniform', 'distance'],
+    'metric':['euclidean', 'manhattan', 'cosine', 'minkowski'],
+}
+```
+
+Based on the above optimization, the best model parameters are as follow
+
+1. metric: cosine
+2. n_neighbors: 17
+3. weights: uniform
+
+The best model accuracy scores and confusion matrix are as follow
+
+- Train Accuracy: 0.9196115457243054
+- Test Accuracy: 0.9029126213592233
+
+![confusion matrix of logistic regression](plots/knn_confusion_matrix.jpg)
+
+## Support Vector Classifier
+
+The parameters tried were:
+
+```
+{
+    'kernel':['linear','rdf','sigmoid', 'poly'],
+    'degree':np.linspace(2,10,1,dtype=int),
+    'shrinking':[True, False],
+    'class_weight':[None, 'balanced'],
+    'gamma':['scale','auto']
+}
+```
+
+Based on the above optimization, the best model parameters are as follow
+
+1. class_weight: None
+2. degree: 3
+3. gamma: scale
+4. kernel: poly
+5. shrinking: True
+
+The best model accuracy scores and confusion matrix are as follow
+
+- Train Accuracy: 0.9188022659832749
+- Test Accuracy: 0.9077669902912622
+
+![confusion matrix of logistic regression](plots/svm_confusion_matrix.jpg)
 
 # Citations
 
