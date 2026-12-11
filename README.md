@@ -379,7 +379,7 @@ By comparing metrics in the following table, it is clear that the train and test
 | -------------- | ----------------------------------------- | ----------------------------------------- | ------------------------------------------- | ------------------------------------------- |
 | Train Accuracy | 0.9131373077960615                        | 0.9182627461559212                        | 0.9228486646884273                          | 0.9188022659832749                          |
 | Test Accuracy  | 0.9053398058252428                        | 0.9053398058252428                        | 0.9077669902912622                          | 0.9053398058252428                          |
-| ROC-AUC        | 0.91                                      | 0.93                                      | 0.91                                        | 0.89                                        |
+| ROC-AUC        | 0.91                                      | 0.93                                      | 0.91                                        | 0.78                                        |
 | ROC-AUC Plot   | ![ROC-AUC LR Model](plots/lr_roc_auc.jpg) | ![ROC-AUC DT Model](plots/dt_roc_auc.jpg) | ![ROC-AUC KNN Model](plots/knn_roc_auc.jpg) | ![ROC-AUC SVM Model](plots/svm_roc_auc.jpg) |
 
 # Conclusion
