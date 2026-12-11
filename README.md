@@ -229,19 +229,23 @@ Based on the analysis, we will be removing the following features of the origina
 4. p_outcome
 5. employment_indicator
 6. duration_per_reachout
+7. c_reachout_percent
+8. c_reachouts
 
-Removal and transformation of features results in 10 features. The multicollinearity graphs between 10 features is as follow
+Removal and transformation of features results in 8 features. The multicollinearity graphs between 8 features is as follow
 
 ![correlation matrix](plots/collinearity_heatmap.jpg)
 
 # Model Development
 
-We will be using following four techniques to build the classification model based on the 10 features. For hyperparameter tuning, we will be using grid search cv=5.
+We will be using following four techniques to build the classification model based on the 8 features. For hyperparameter tuning, we will be using grid search cv=5.
 
 1. Logistic Regression
 2. Decision Tree
 3. KNearest Neighbours
 4. SVM
+
+To reduce the computation load, models were trained on a smaller sample of 4119 records (10% of the full dataset) randomly selected
 
 ## Logistic Regression
 
@@ -264,7 +268,7 @@ Based on the above optimization, the best model parameters are as follow
 The best model accuracy scores and confusion matrix are as follow
 
 - Train Accuracy: 0.9131373077960615
-- Test Accuracy: 0.9077669902912622
+- Test Accuracy: 0.9053398058252428
 
 ![confusion matrix of logistic regression](plots/lr_confusion_matrix.jpg)
 
@@ -292,7 +296,7 @@ Based on the above optimization, the best model parameters are as follow
 
 The best model accuracy scores and confusion matrix are as follow
 
-- Train Accuracy: 0.9177232263285676
+- Train Accuracy: 0.9182627461559212
 - Test Accuracy: 0.9053398058252428
 
 ![confusion matrix of logistic regression](plots/dt_confusion_matrix.jpg)
@@ -311,14 +315,14 @@ The parameters tried were:
 
 Based on the above optimization, the best model parameters are as follow
 
-1. metric: cosine
-2. n_neighbors: 17
+1. metric: manhattan
+2. n_neighbors: 22
 3. weights: uniform
 
 The best model accuracy scores and confusion matrix are as follow
 
-- Train Accuracy: 0.9196115457243054
-- Test Accuracy: 0.9029126213592233
+- Train Accuracy: 0.9228486646884273
+- Test Accuracy: 0.9077669902912622
 
 ![confusion matrix of logistic regression](plots/knn_confusion_matrix.jpg)
 
@@ -327,29 +331,78 @@ The best model accuracy scores and confusion matrix are as follow
 The parameters tried were:
 
 ```
-{
-    'kernel':['linear','rdf','sigmoid', 'poly'],
-    'degree':np.linspace(2,10,1,dtype=int),
-    'shrinking':[True, False],
-    'class_weight':[None, 'balanced'],
-    'gamma':['scale','auto']
-}
+[
+    {
+        'kernel': ['linear'],
+        'class_weight': [None, 'balanced'],
+    },
+    {
+        'kernel': ['rbf', 'sigmoid'],
+        'gamma': ['scale', 'auto'],
+        'class_weight': [None, 'balanced'],
+    },
+    {
+        'kernel': ['poly'],
+        'degree': [2, 3, 4,5,6,7,8,9,10],
+        'gamma': ['scale', 'auto'],
+        'class_weight': [None, 'balanced'],
+    },
+]
 ```
 
 Based on the above optimization, the best model parameters are as follow
 
 1. class_weight: None
-2. degree: 3
+2. degree: 10
 3. gamma: scale
 4. kernel: poly
-5. shrinking: True
 
 The best model accuracy scores and confusion matrix are as follow
 
-- Train Accuracy: 0.9188022659832749
-- Test Accuracy: 0.9077669902912622
+- Train Accuracy: 0.927974103048287
+- Test Accuracy: 0.9053398058252428
 
 ![confusion matrix of logistic regression](plots/svm_confusion_matrix.jpg)
+
+# Model Evaluation and Comparison
+
+Following metrics has been used to compare the models
+
+1. Train accuracy
+2. Test accuracy
+3. ROC-AUC
+
+**Observation**
+By comparing metrics in the following table, it is clear that the train and test accuracy of the KNN classifier has the highest among all the models, however the delta is marginal. The ROC-AUC score for decision tree model is the highest.
+
+| Metric         | Logistic Regression                       | Decision Tree                             | K Nearest Neighbour                         | Support Vector Classifier                   |
+| -------------- | ----------------------------------------- | ----------------------------------------- | ------------------------------------------- | ------------------------------------------- |
+| Train Accuracy | 0.9131373077960615                        | 0.9182627461559212                        | 0.9228486646884273                          | 0.9188022659832749                          |
+| Test Accuracy  | 0.9053398058252428                        | 0.9053398058252428                        | 0.9077669902912622                          | 0.9053398058252428                          |
+| ROC-AUC        | 0.91                                      | 0.93                                      | 0.91                                        | 0.89                                        |
+| ROC-AUC Plot   | ![ROC-AUC LR Model](plots/lr_roc_auc.jpg) | ![ROC-AUC DT Model](plots/dt_roc_auc.jpg) | ![ROC-AUC KNN Model](plots/knn_roc_auc.jpg) | ![ROC-AUC SVM Model](plots/svm_roc_auc.jpg) |
+
+# Conclusion
+
+Based on the model comparison, we can see that the performance of all four models is more or less the same. Decision Tree truns out to outshine all due to the following factors
+
+1. Highest ROC-AUC score
+2. Faster training time
+3. Comparable train and test accuracy in comparison to other models
+
+Also, in the logistic regression we can see that some of the features impact positively(if predictor increase, probability of target event happening increases) and some negatively (if predictor increase, probability of target event happening decreases) to the outcome.
+
+The top three features which impact positively are
+
+1. repeat_reachout_true : Captured client was reached out more than once
+2. duration: Duration of the last contact
+3. last_month_qtr_true: Last contact was made in the last month of the quarter
+
+The top three features which have impacted negatively to the outcome are
+
+1. is_illiterate_true: Captured if the client is illiterate.
+2. interest_rates: Higher the interest rates implies lower the saving rate hence low subscription to term deposit
+3. contact_type_telephone: Captures if the client was contacted has telephone or not. Client who use mobile are more likely to subscribe.
 
 # Citations
 
